@@ -20,7 +20,13 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 import check_site  # reuses the page reader from the main checks
 
-USER_AGENT = "Mozilla/5.0 (compatible; link-check; +https://balance-lab.nl)"
+# Some sites answer "page not found" to anything that does not look like a normal browser,
+# so the check introduces itself the way a browser would.
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-GB,en;q=0.9,nl;q=0.8",
+}
 # Answers that mean "the site is there but does not like automated visitors". Not a broken link.
 FINE_ANYWAY = {401, 403, 405, 429, 999}
 # Addresses that are loaded by the browser, not visited by people.
@@ -34,7 +40,7 @@ def fetch(url):
         if attempt:
             time.sleep(10 * attempt)
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
+            req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return True, str(resp.status)
         except urllib.error.HTTPError as e:
