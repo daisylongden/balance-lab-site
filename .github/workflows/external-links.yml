@@ -12,6 +12,7 @@ on:
     paths:
       - .github/scripts/check_external_links.py
       - .github/workflows/external-links.yml
+      - .github/external-links-skip.txt
 
 permissions:
   contents: read

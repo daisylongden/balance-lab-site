@@ -33,6 +33,15 @@ FINE_ANYWAY = {401, 403, 405, 429, 999}
 SKIP = ("https://static.cloudflareinsights.com/", "https://schema.org")
 
 
+def load_skip_list():
+    """Extra addresses to skip, from .github/external-links-skip.txt."""
+    path = os.path.join(os.path.dirname(__file__), "..", "external-links-skip.txt")
+    if not os.path.isfile(path):
+        return ()
+    with open(path, encoding="utf-8") as f:
+        return tuple(line.strip() for line in f if line.strip() and not line.startswith("#"))
+
+
 def fetch(url):
     """Returns (ok, detail)."""
     last = ""
@@ -71,8 +80,12 @@ def main():
                 found.setdefault(url.split("#")[0], f"llms.txt (line {n})")
 
     broken = []
+    by_hand = load_skip_list()
     for url, where in sorted(found.items()):
         if url.startswith(SKIP):
+            continue
+        if by_hand and url.startswith(by_hand):
+            print(f"skipped {url}  [on the skip list, check by hand]")
             continue
         ok, detail = fetch(url)
         print(f"{'ok    ' if ok else 'BROKEN'}  {url}  [{detail}]")
