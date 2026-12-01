@@ -1,0 +1,11 @@
+# Keeps the building blocks used by the checks up to date.
+# Once a month, GitHub opens a small pull request if one of them has a new version.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      checks:
+        patterns: ["*"]

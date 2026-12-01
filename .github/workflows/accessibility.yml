@@ -1,0 +1,42 @@
+# Opens each page in a real browser and tests it for accessibility problems,
+# such as low colour contrast or form fields without labels.
+# WARNING ONLY for now: it always shows a green tick and never blocks merging.
+# The findings are listed in the check's Summary.
+name: Accessibility (warning only)
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accessibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  accessibility:
+    name: Accessibility (warning only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Start a temporary copy of the site
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
+      - name: Test every page in the sitemap
+        run: |
+          npx --yes pa11y-ci@4 \
+            --config .github/pa11yci.json \
+            --sitemap http://127.0.0.1:8080/sitemap.xml \
+            --sitemap-find https://balance-lab.nl \
+            --sitemap-replace http://127.0.0.1:8080 \
+            --json > "$RUNNER_TEMP/pa11y.json" || true  # findings never fail the check
+      - name: Write the summary
+        if: always()
+        run: python3 .github/scripts/summarise_accessibility.py "$RUNNER_TEMP/pa11y.json" http://127.0.0.1:8080

@@ -1,0 +1,9 @@
+# Links the weekly check should not visit.
+#
+# Some websites turn away automated visitors with a "page not found" answer,
+# even though the page works fine for people. List those here, one address
+# per line. Any link that starts with a listed address is skipped.
+# Check these by hand now and then, by clicking the link on the site.
+
+# WWF Netherlands answers "page not found" to automated checks. Page confirmed working on 1 Dec 2026.
+https://www.wwf.nl/
