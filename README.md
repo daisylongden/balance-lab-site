@@ -28,4 +28,10 @@ Every pull request runs a set of checks (`.github/workflows/site-checks.yml`) an
 
 Links to other websites are checked separately once a week (`.github/workflows/external-links.yml`), so another site being down never blocks a change here.
 
+Three more things run alongside:
+
+- **Accessibility (warning only)** (`.github/workflows/accessibility.yml`): opens each page in a browser and lists accessibility problems in the check's Summary. It never blocks merging.
+- **Daily live site watch** (`.github/workflows/live-site.yml`): visits balance-lab.nl every morning and emails the repository owner if a page is down, the secure connection is about to run out, or the contact form is gone.
+- **Automatic updates** (`.github/dependabot.yml`): once a month GitHub opens a small pull request if a building block used by the checks has a new version.
+
 To run the checks yourself: `python3 .github/scripts/check_site.py`

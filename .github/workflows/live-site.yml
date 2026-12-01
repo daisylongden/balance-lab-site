@@ -1,0 +1,27 @@
+# Once a day, visits the real website and checks it is up and healthy:
+# pages load, the secure connection is valid, and the contact form is there.
+# If something is wrong, GitHub emails the repository owner.
+# It can also be started by hand from the Actions tab.
+name: Daily live site watch
+
+on:
+  schedule:
+    - cron: "43 5 * * *" # every day, around 06:43 Amsterdam time in winter
+  workflow_dispatch:
+  pull_request: # also runs when the check itself is changed, to prove it still works
+    paths:
+      - .github/scripts/check_live_site.py
+      - .github/workflows/live-site.yml
+
+permissions:
+  contents: read
+
+jobs:
+  live-site:
+    name: Live site is up
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Visit balance-lab.nl
+        run: python3 .github/scripts/check_live_site.py
