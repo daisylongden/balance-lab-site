@@ -1,0 +1,26 @@
+# Runs on every pull request, and again when a change lands on main.
+# It reads the site files and fails if something is broken, so problems are
+# caught before they go live. Nothing to install: plain Python only.
+name: Site checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site-checks:
+    name: Site checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check links, HTML, search basics and structured data
+        run: python3 .github/scripts/check_site.py

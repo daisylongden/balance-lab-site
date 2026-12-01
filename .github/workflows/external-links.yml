@@ -1,0 +1,23 @@
+# Once a week, checks that links to other websites still work.
+# Kept apart from the pull request checks so that another site being down
+# never blocks a change to ours. If a link is broken, GitHub emails the
+# repository owner. It can also be started by hand from the Actions tab.
+name: Weekly external link check
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, around 07:17 Amsterdam time in winter
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external-links:
+    name: Links to other websites
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check links to other websites
+        run: python3 .github/scripts/check_external_links.py
