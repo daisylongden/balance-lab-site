@@ -274,6 +274,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .faq summary::after{content:"+";font:400 1.3rem/1 var(--body);color:var(--muted)}
 .faq details[open] summary::after{content:"–"}
 .faq details p{color:var(--muted);margin-top:10px;max-width:68ch}
+.faq details ul{color:var(--muted);margin:10px 0 0;padding-left:1.2em;max-width:68ch;display:grid;gap:6px}
 .faq details a{color:var(--heading);text-decoration-color:var(--accent);text-underline-offset:3px}
 
 /* Contact */
@@ -600,6 +601,13 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
   <div class="wrap">
     <div class="head"><span class="eyebrow">Questions we hear</span><h2>Before you get in touch</h2></div>
     <div class="faq">
+      <details><summary>Where do I start with AI?</summary><p>Start with your team's real day, not with the tools. Map the jobs that take a lot of your team's time, and the blockers that limit the impact of your work. Those two lists show where AI could help first, and where you don't need it. <a href="/who-we-work-with/">See where the time often goes</a>.</p><p>It also helps to see what's possible. These projects aren't all about internal operations, but they're good thought starters on AI for good:</p><ul>
+        <li><a href="https://arbimon.org/" rel="noopener">Arbimon</a> analyses sound recordings from nature, so researchers can track wildlife across large areas.</li>
+        <li><a href="https://clearglobal.org/twbvoice/" rel="noopener">TWB Voice</a> collects voice recordings in languages that technology often leaves out, so speech tools can be built for them.</li>
+        <li><a href="https://www.wwf.nl/wat-we-doen/focus/bossen/forest-foresight" rel="noopener">Forest Foresight</a> combines satellite images with signs of human activity, such as new roads, to predict illegal deforestation before it starts.</li>
+        <li><a href="https://africanofilter.org/africa-bias-buster/" rel="noopener">Africa Bias Buster</a> checks writing about Africa for stereotypes and suggests how to improve it.</li>
+        <li><a href="https://fair.hotosm.org" rel="noopener">fAIr</a> helps volunteer mappers draw maps from aerial images faster, for humanitarian response.</li>
+      </ul></details>
       <details><summary>Will AI replace people on our team?</summary><p>That isn't the goal. We look for work that drains time without adding value, so your people can spend more of it on the work only they can do.</p></details>
       <details><summary>What happens to our data?</summary><p>We check what data is involved before anything is built, and agree red lines with you in week 1. Sensitive information stays out of tools that aren't fit for it.</p></details>
       <details><summary>What size organisations do you work with?</summary><p>We work with organisations of any size. The intro call is where we check whether the scope fits in the 6-week sprint and whether we're a good match. Either way, we'll always need a dedicated team with time ring-fenced for this process, so the changes stick.</p></details>
