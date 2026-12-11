@@ -143,10 +143,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* Offer ladder */
 .offer{background:var(--panel)}
 .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.rung{background:var(--surface);border-radius:var(--r);padding:28px 24px;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:12px;min-width:0;border:1px solid var(--line)}
+.rung{background:var(--surface);border-radius:var(--r);padding:28px 24px;display:grid;grid-template-rows:auto auto auto auto 1fr auto;gap:12px;min-width:0;border:1px solid var(--line)}
 .rung .stage{font:500 .78rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .rung .meta{font-weight:500;font-size:.95rem}
 .rung ul{margin:0;padding-left:1.1em;color:var(--muted);font-size:.95rem;display:grid;gap:4px;align-content:start}
+.rung .leave{font-size:.88rem;line-height:1.5;color:var(--heading);margin:0}
+.rung .leave b{font-weight:500;background:var(--accent);color:var(--accent-ink);padding:1px 6px;border-radius:2px;margin-right:2px;white-space:nowrap}
+.rung.core .leave{color:#FFFCF8}
 .rung .price{border-top:1px solid var(--line);padding-top:14px;font:500 1.4rem var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--heading)}
 .rung .price small{display:block;font:400 .82rem var(--body);color:var(--muted);letter-spacing:0}
 .rung.core{background:#642C40;color:#FFFCF8;border-color:transparent;position:relative}
@@ -477,7 +480,7 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
       <b>Balance Lab</b>
     </a>
     <ul id="navlinks">
-      <li><a href="#approach">How we work</a></li>
+      <li><a href="#sprint">How we work</a></li>
       <li><a href="/who-we-work-with/">Who is this for</a></li>
       <li><a href="#offer">What we offer</a></li>
       <li><a href="#why">Why us</a></li>
@@ -493,11 +496,11 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
   <div class="wrap">
     <div class="text">
       <span class="eyebrow">AI implementation for mission-driven organisations</span>
-      <h1>Helping mission-driven organisations <em>do the most.</em></h1>
+      <h1>Give your team hours back <em>every week.</em></h1>
       <p class="lede">We start with your team and your values. Together we find better ways of working that save time and money, with AI where the gains make sense.</p>
       <div class="ctas">
         <a class="btn btn-primary" href="#contact">Book a free intro talk</a>
-        <a class="btn btn-ghost" href="#approach">See how we work</a>
+        <a class="btn btn-ghost" href="#sprint">See how we work</a>
       </div>
       <p class="small">Working with charities, foundations and social enterprises.</p>
     </div>
@@ -523,23 +526,6 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
   </div>
 </section>
 
-<section id="approach">
-  <div class="wrap">
-    <div class="head">
-      <span class="eyebrow">How we work</span>
-      <h2>A process, not a project</h2>
-      <p class="lede">We work alongside your team at every step. Each one leaves you better able to find and fix the next bottleneck yourselves.</p>
-    </div>
-    <ol class="steps">
-      <li><span class="n">01</span><h3>Zoom out</h3><p>We map how work really flows, where time goes, and what your team wishes they could spend it on.</p></li>
-      <li><span class="n">02</span><h3>Co-create</h3><p>We design the fix with the people who will use it, so they fit your workflows and your values.</p></li>
-      <li><span class="n">03</span><h3>Build skills in-house</h3><p>We install the tools and train a named internal AI lead, so the know-how stays when we leave.</p></li>
-      <li><span class="n">04</span><h3>Report on what works</h3><p>We measure against a baseline and show plainly what is saving time and what isn't.</p></li>
-      <li><span class="n">05</span><h3>Fix what doesn't</h3><p>We adjust or drop what isn't earning its place, then look at the next challenge together.</p><span class="back">↻ back to step 01</span></li>
-    </ol>
-  </div>
-</section>
-
 <section class="offer" id="offer">
   <div class="wrap">
     <div class="head">
@@ -552,6 +538,7 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
         <span class="stage">Step 1</span>
         <h3>Intro talk</h3>
         <span class="meta">30 minutes · online</span>
+        <p class="leave"><b>You leave with:</b> a plain answer on whether AI could help, and where.</p>
         <ul><li>Your goals and pressure points</li><li>Where AI could help, and where it shouldn't</li><li>Whether we're the right fit</li></ul>
         <div class="price"><span class="amt">Free</span><small>No preparation needed</small></div>
       </article>
@@ -559,6 +546,7 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
         <span class="stage">Step 2</span>
         <h3>Readiness session</h3>
         <span class="meta">Half a day · with your team</span>
+        <p class="leave"><b>You leave with:</b> a ranked list of where your team can win back time.</p>
         <ul><li>Map two or three key workflows</li><li>Check data, tools and ethical fit</li><li>A report with prioritised opportunities and suggested next steps</li></ul>
         <div class="price"><span class="amt">€950</span><small>Fully credited if you book a sprint</small></div>
       </article>
@@ -567,6 +555,7 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
         <span class="stage">Step 3</span>
         <h3>Implementation sprint</h3>
         <span class="meta">6 weeks · fixed scope</span>
+        <p class="leave"><b>You leave with:</b> AI guidelines, optimised workflows, an onboarded team and hours saved.</p>
         <ul><li>A custom AI tool, built and launched for your chosen workflow</li><li>An internal AI lead, trained and confident</li><li>AI use guidelines that match your values</li><li>Baseline and results report</li><li>3-month health check</li></ul>
         <div class="price"><span class="amt">€7,500</span><small>Fixed price, agreed up front</small></div>
       </article>
@@ -574,6 +563,7 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
         <span class="stage">Step 4 · optional</span>
         <h3>Ongoing support</h3>
         <span class="meta">As needed · billed hourly</span>
+        <p class="leave">Help when you need it, nothing to pay when you don't.</p>
         <ul><li>Expert support when required</li><li>Fixes, tweaks and new small builds</li><li>No commitment, no lock-in</li></ul>
         <div class="price hourly"><span class="amt">Hourly rate</span><small>Only pay for the hours you use</small></div>
       </article>
@@ -586,11 +576,12 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
 </section>
 
 <section id="sprint">
+  <span id="approach" aria-hidden="true"></span>
   <div class="wrap">
     <div class="head">
       <span class="eyebrow">Inside a sprint</span>
       <h2>Six weeks from baseline to handover</h2>
-      <p class="lede">We measure before we build, so you can see the return in hours and in outcomes, not just in enthusiasm.</p>
+      <p class="lede">We map the work, design the fix with your team, build it, measure it, and fix what doesn't work. We measure before we build, so you can see the return in hours and in outcomes, not just in enthusiasm.</p>
     </div>
     <div class="timeline">
       <div class="tl" id="sprint-tl">
