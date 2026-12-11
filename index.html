@@ -143,10 +143,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* Offer ladder */
 .offer{background:var(--panel)}
 .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.rung{background:var(--surface);border-radius:var(--r);padding:28px 24px;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:12px;min-width:0;border:1px solid var(--line)}
+.rung{background:var(--surface);border-radius:var(--r);padding:28px 24px;display:grid;grid-template-rows:auto auto auto auto 1fr auto;gap:12px;min-width:0;border:1px solid var(--line)}
 .rung .stage{font:500 .78rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .rung .meta{font-weight:500;font-size:.95rem}
 .rung ul{margin:0;padding-left:1.1em;color:var(--muted);font-size:.95rem;display:grid;gap:4px;align-content:start}
+.rung .leave{font-size:.98rem;line-height:1.45;color:var(--heading);margin:0}
+.rung.core .leave{color:#FFFCF8}
 .rung .price{border-top:1px solid var(--line);padding-top:14px;font:500 1.4rem var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--heading)}
 .rung .price small{display:block;font:400 .82rem var(--body);color:var(--muted);letter-spacing:0}
 .rung.core{background:#642C40;color:#FFFCF8;border-color:transparent;position:relative}
@@ -535,6 +537,7 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
         <span class="stage">Step 1</span>
         <h3>Intro talk</h3>
         <span class="meta">30 minutes · online</span>
+        <p class="leave">You leave with a plain answer on whether AI could help, and where.</p>
         <ul><li>Your goals and pressure points</li><li>Where AI could help, and where it shouldn't</li><li>Whether we're the right fit</li></ul>
         <div class="price"><span class="amt">Free</span><small>No preparation needed</small></div>
       </article>
@@ -542,6 +545,7 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
         <span class="stage">Step 2</span>
         <h3>Readiness session</h3>
         <span class="meta">Half a day · with your team</span>
+        <p class="leave">You leave with a ranked list of where your team can win back time.</p>
         <ul><li>Map two or three key workflows</li><li>Check data, tools and ethical fit</li><li>A report with prioritised opportunities and suggested next steps</li></ul>
         <div class="price"><span class="amt">€950</span><small>Fully credited if you book a sprint</small></div>
       </article>
@@ -550,6 +554,7 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
         <span class="stage">Step 3</span>
         <h3>Implementation sprint</h3>
         <span class="meta">6 weeks · fixed scope</span>
+        <p class="leave">You leave with clear AI guidelines, one workflow fixed, a trained AI lead, and the hours saved on paper.</p>
         <ul><li>A custom AI tool, built and launched for your chosen workflow</li><li>An internal AI lead, trained and confident</li><li>AI use guidelines that match your values</li><li>Baseline and results report</li><li>3-month health check</li></ul>
         <div class="price"><span class="amt">€7,500</span><small>Fixed price, agreed up front</small></div>
       </article>
@@ -557,6 +562,7 @@ footer .line{font:500 1rem var(--display);color:var(--heading)}
         <span class="stage">Step 4 · optional</span>
         <h3>Ongoing support</h3>
         <span class="meta">As needed · billed hourly</span>
+        <p class="leave">Help when you need it, nothing to pay when you don't.</p>
         <ul><li>Expert support when required</li><li>Fixes, tweaks and new small builds</li><li>No commitment, no lock-in</li></ul>
         <div class="price hourly"><span class="amt">Hourly rate</span><small>Only pay for the hours you use</small></div>
       </article>
