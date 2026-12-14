@@ -8,7 +8,7 @@ How we work:
 - Intro talk: free, 30 minutes, online.
 - Readiness session: half a day with your team, €950, fully credited if you book a sprint.
 - Implementation sprint: six weeks, fixed scope, €7,500. A custom AI tool for one workflow, a trained internal AI lead, AI use guidelines and a results report, plus a 3-month health check.
-- Ongoing support: as needed, billed hourly, no lock-in.
+- Custom support: help after a sprint, or stand-alone projects to improve how your team works. As needed, billed hourly.
 - Add-on: help shaping a grant application to fund a sprint.
 
 ## Pages
