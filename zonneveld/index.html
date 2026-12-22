@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zonneveld · Balance Lab</title>
+<!-- Session page for invited groups. Kept out of search on purpose: do not add it to sitemap.xml, llms.txt or any menu. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="A short group game from Balance Lab about thinking critically when you use AI.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Self-hosted brand fonts (DM Sans + Inter, variable, from Google Fonts). Latin-ext only loads if a page needs it. */
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/dm-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(/assets/fonts/inter-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* Layout idea: one calm column on phones (map between stages, stage card in play);
+   on wide screens the map stays on the left and the stage sits on the right.
+   One visual world, light only: Balance Lab palette with sage leading. */
+:root{
+  --paper:#FFFCF8; --blush:#FAEFE9; --plum:#642C40; --ink:#34252C; --muted:#795762;
+  --clay:#D7C0BA; --sage:#CBD8C5; --sage-lift:#C7DEBB; --sage-wash:#E9F0E5;
+  --peach:#F5A57F; --peach-lift:#FFB18B; --plum-lift:#D39BAF; --blush-lift:#F5D0C5;
+  --display:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:4px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:500;color:var(--plum);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.25}
+h3{font-size:19px;line-height:1.3}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.label{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+.app{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--clay);background:var(--paper);position:sticky;top:0;z-index:5}
+.brand{font-family:var(--display);font-weight:500;color:var(--plum);font-size:17px}
+.brand span{color:var(--muted);font-family:var(--body);font-size:13px;margin-left:8px}
+.stats{display:flex;gap:8px;align-items:center}
+.stats[hidden]{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--blush);font-size:14px;font-weight:500;color:var(--plum);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.time{background:var(--sage)}
+.pill.time.low{background:var(--peach-lift)}
+.pill svg{flex:none}
+
+.main{flex:1;display:grid;grid-template-columns:1fr;gap:20px;padding:20px 16px 32px;max-width:1080px;width:100%;margin:0 auto;align-content:start}
+.mapwrap{background:var(--sage-wash);border-radius:var(--r);overflow:hidden;display:none}
+.mapwrap svg{display:block;width:100%;height:auto}
+.panel{display:flex;flex-direction:column;gap:18px;min-width:0}
+body[data-view="intro"] .mapwrap,body[data-view="travel"] .mapwrap{display:block}
+body[data-view="travel"] .panel{display:none}
+body[data-view="intro"] .main>div:first-child{order:2}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border-radius:var(--r);border:0;background:var(--plum);color:var(--paper);font-family:var(--display);font-weight:500;font-size:18px}
+.btn:hover{background:#7a3850}
+.btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--plum)}
+.btn.ghost:hover{background:var(--blush)}
+.btn[hidden]{display:none}
+
+.dots{display:flex;gap:5px}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--clay)}
+.dots i.done{background:var(--plum)}
+.dots i.now{background:var(--peach)}
+.stagehead{display:flex;flex-direction:column;gap:8px}
+.tagrow{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.skill{font-size:13px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--sage-lift);color:var(--ink)}
+.task{font-size:18px}
+.moss{display:flex;gap:10px;align-items:flex-start}
+.moss .av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--sage-lift);display:grid;place-items:center}
+.moss .bubble{background:var(--sage);border-radius:2px 14px 14px 14px;padding:10px 14px;min-width:0}
+.moss .who{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--plum);display:block;margin-bottom:2px}
+.ask{font-family:var(--display);font-weight:500;color:var(--plum);font-size:19px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:14px;border-radius:var(--r);border:1.5px solid var(--clay);background:var(--paper);font-size:16.5px;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--plum);background:var(--blush)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blush);color:var(--plum);font-family:var(--display);font-weight:600;font-size:15px;display:grid;place-items:center}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.picked{opacity:1;border-color:var(--plum);border-width:2px}
+.opt.picked.right{background:var(--sage-lift)}
+.opt.picked.wrong{background:var(--blush-lift)}
+.opt.picked .k{background:var(--plum);color:var(--paper)}
+.fb{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);font-weight:500}
+.fb.right{background:var(--sage-lift)}
+.fb.wrong{background:var(--blush-lift)}
+.fb[hidden]{display:none}
+.fb .mark{flex:none;width:30px;height:30px;border-radius:50%;background:var(--plum);display:grid;place-items:center}
+.nextrow{display:flex;justify-content:flex-end}
+
+.intro{display:flex;flex-direction:column;gap:16px}
+.intro ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.travelnote{display:none;text-align:center;font-family:var(--display);font-weight:500;color:var(--plum);font-size:20px;padding:4px 0 0}
+body[data-view="travel"] .travelnote{display:block}
+
+.score{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--blush);border-radius:var(--r);padding:16px}
+.tile.sage{background:var(--sage)}
+.tile b{display:block;font-family:var(--display);font-weight:500;font-size:44px;line-height:1;color:var(--plum);font-variant-numeric:tabular-nums}
+.tile b small{font-size:22px;color:var(--muted)}
+.tile span{display:block;margin-top:8px;font-size:15px}
+.cheer{position:relative;overflow:hidden;background:var(--peach-lift);border-radius:var(--r);padding:16px 18px;display:flex;gap:12px;align-items:center}
+.cheer strong{font-family:var(--display);font-weight:500;font-size:20px;color:var(--plum);display:block}
+.cheer .txt{position:relative;z-index:1}
+.cheer i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:.9}
+@media (prefers-reduced-motion:no-preference){.cheer i{animation:fall 2.6s ease-in 2 both}@keyframes fall{0%{transform:translateY(-10px) rotate(0)}100%{transform:translateY(160px) rotate(300deg);opacity:0}}}
+@media (prefers-reduced-motion:reduce){.cheer i{top:6px;opacity:.6}}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.rev{display:flex;flex-direction:column;gap:12px}
+.card{border:1px solid var(--clay);border-left:6px solid var(--clay);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.card.right{border-left-color:#8fb27c}
+.card.wrong{border-left-color:var(--peach)}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.res{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.res.right{background:var(--sage-lift)} .res.wrong{background:var(--blush-lift)} .res.none{background:var(--blush);color:var(--muted)}
+.card dl{margin:0;display:flex;flex-direction:column;gap:8px}
+.card dt{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.card dd{margin:0}
+.card .work{background:var(--sage-wash);border-radius:var(--r);padding:10px 12px}
+
+.sheet{position:fixed;inset:0;background:rgba(52,37,44,.6);display:grid;place-items:center;padding:16px;z-index:20}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--paper);border-radius:var(--r);padding:16px;max-width:460px;width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.sheet img{max-width:100%;border:1px solid var(--clay);border-radius:var(--r);max-height:52vh;object-fit:contain;object-position:top;background:var(--paper)}
+
+@media (min-width:860px){
+  .main{grid-template-columns:minmax(300px,380px) 1fr;gap:36px;padding-top:32px;align-items:start}
+  body[data-view="intro"] .main>div:first-child{order:0}
+  .mapwrap{display:block!important;position:sticky;top:76px}
+  .mapwrap svg{max-height:none}
+  body[data-view="travel"] .panel{display:flex}
+  .travelnote{display:none!important}
+  body[data-view="review"] .main{grid-template-columns:1fr;max-width:760px}
+  body[data-view="review"] .mapwrap{display:none!important}
+}
+@media (max-width:520px){ .brand span{display:none} }
+@media (max-width:380px){ body{font-size:16px} h1{font-size:29px} }
+@media (prefers-reduced-motion:no-preference){
+  .pulse{animation:pulse 1.6s ease-out infinite}
+  @keyframes pulse{0%{r:13;opacity:.7}100%{r:24;opacity:0}}
+  #token{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field input{font:inherit;font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--plum);padding:12px 14px;border:1.5px solid var(--clay);border-radius:var(--r);background:var(--paper);width:100%;min-height:52px}
+.field input:focus-visible{border-color:var(--plum)}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;padding:8px 0;color:var(--plum);text-decoration:underline;text-underline-offset:3px;font-size:16px;align-self:flex-start;min-height:44px}
+.msg{background:var(--blush-lift);border-radius:var(--r);padding:10px 12px;font-weight:500}
+.msg[hidden]{display:none}
+.note{color:var(--muted);font-size:15.5px}
+.codebox{background:var(--sage);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px}
+.codebox b{font-family:var(--display);font-weight:500;font-size:44px;line-height:1.1;letter-spacing:.06em;color:var(--plum);overflow-wrap:anywhere}
+.opt .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.opt.show:disabled,.opt.win:disabled{opacity:1}
+.opt.picked{background:var(--blush)}
+.opt.win{border-color:var(--plum);border-width:2px}
+.opt.win.right{background:var(--sage-lift)}
+.opt.win.wrong{background:var(--blush-lift)}
+.opt.win .k{background:var(--plum);color:var(--paper)}
+.votes{display:flex;align-items:center;gap:10px}
+.votes .vbar{flex:1;height:8px;border-radius:4px;background:var(--clay);overflow:hidden}
+.votes .vbar i{display:block;height:100%;background:var(--plum);border-radius:4px}
+.votes .num{font-family:var(--display);font-weight:600;color:var(--plum);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.small{font-size:14px;color:var(--muted)}
+.opt:disabled .votes,.opt:disabled .small{opacity:1}
+.hostbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--blush);border-radius:var(--r);padding:12px 14px}
+
+.sharelink{font-family:var(--display);font-weight:500;color:var(--plum);background:var(--blush);border-radius:var(--r);padding:10px 12px;overflow-wrap:anywhere;user-select:all}
+</style>
+</head>
+<body data-view="intro">
+<div class="app">
+  <header class="bar">
+    <div class="brand">Zonneveld<span>A Balance Lab group game</span></div>
+    <div class="stats" id="stats" hidden>
+      <span class="pill" aria-label="Points"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="#F5A57F"/><g stroke="#F5A57F" stroke-width="1.6" stroke-linecap="round"><path d="M7 .8v1.4M7 11.8v1.4M.8 7h1.4M11.8 7h1.4M2.6 2.6l1 1M10.4 10.4l1 1M2.6 11.4l1-1M10.4 3.6l1-1"/></g></svg><span id="pts">0 points</span></span>
+      <span class="pill time" id="timepill" aria-label="Time left"><span id="time">10:00</span></span>
+    </div>
+  </header>
+  <main class="main">
+    <div>
+      <div class="mapwrap" id="mapwrap" aria-hidden="true"></div>
+      <p class="travelnote" id="travelnote"></p>
+    </div>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+  <div class="box">
+    <h3 id="sheet-h">Your group's results</h3>
+    <p id="sheet-p">Press and hold the image to save it to your phone.</p>
+    <img id="sheet-img" alt="Your group's Zonneveld results: score and the best answer for each stage">
+    <div class="actions">
+      <button class="btn" id="sheet-save" hidden>Save image</button>
+      <button class="btn ghost" id="sheet-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var TOTAL_MS = 10 * 60 * 1000;
+var KEY = "zonneveld-group-v1";
+
+/* Each stage: options are listed in the order shown to players. best = index of the best answer.
+   accept = index of the option that takes the AI answer without checking (where the stage has one). */
+var STAGES = [
+ {place:"The seed store", skill:"Accepting answers", xy:[62,512],
+  task:"You're applying to the Seed Fund for the spring planting. You ask Moss when the deadline is.",
+  moss:"The Seed Fund deadline is 30 March, and it gives up to 5,000 credits per town.",
+  ask:"What do you do?",
+  opts:["Ask Moss \"Are you sure?\"","Open the fund's own notice and check the date and amount.","Put the date and amount in your plan."],
+  best:1, accept:2,
+  why:"The fund's notice says 13 March. Dates and amounts are where AI most often sounds right and is wrong. Asking \"Are you sure?\" doesn't check anything, because the helper can simply repeat itself.",
+  work:"Before a funder deadline, a grant amount or a legal date from AI goes into a plan or an email, check it on the funder's own website."},
+ {place:"The town hall", skill:"Right kind of task", xy:[158,482],
+  task:"Three jobs are on your desk.",
+  ask:"Which one do you hand to Moss?",
+  opts:["Run an analysis on the data of two families to decide which gets the last free home.","Feed in the town's financials, project proposals and annual summary so Moss can decide the best three priorities for next year.","Turn the notes from last night's town meeting into a short summary."],
+  best:2,
+  why:"A summary is repeatable work, and you can read it against the notes. Who gets a home and what the town puts first are decisions about people and values. Those stay with people.",
+  work:"Use AI to summarise meeting notes and long documents, keeping sensitive information out. Keep choices about clients, staff and budgets with the people who answer for them."},
+ {place:"The compost yard", skill:"Credits", xy:[262,452],
+  task:"Moss runs on the town's solar battery, and every question uses some. You need a compost guide for new volunteers.",
+  ask:"Which question do you ask?",
+  opts:["\"Write a 5-step compost guide for new volunteers. Refer to the map (attached) for compost site locations. Use plain language, under 100 words.\"","\"How to compost\"","\"Write an explainer on the best ways to compost.\""],
+  best:0,
+  why:"One clear question gets a usable answer the first time. The vague ones need three or four more tries, and every try drains the battery, both because of the additional answer and because the helper has to read the whole conversation again each time. So each extra question costs more than the one before.",
+  work:"Brief AI the way you'd brief a colleague: who it's for, how long, what format and which files to use. Fewer retries also means you reach your usage limit later."},
+ {place:"The market", skill:"Digging deeper", xy:[272,378],
+  task:"The community kitchen needs a vegetable supplier. You ask Moss which one is best.",
+  moss:"GreenCrate is the best supplier for your kitchen.",
+  ask:"Which follow-up do you ask?",
+  opts:["\"Can you elaborate on the answer?\"","\"What did you compare, and what did you leave out?\"","\"Great, can you write the order?\""],
+  best:1, accept:2,
+  why:"The helper only compared price. It left out that GreenCrate doesn't deliver to your side of the valley. \"Best\" always depends on what was compared.",
+  work:"When AI recommends a tool, a supplier or an approach, good standard practice is to ask what it compared and what it left out before you take it to your team."},
+ {place:"The library", skill:"Digging deeper", xy:[176,348],
+  task:"The library ran a member survey. You ask Moss to sum up the results for your report.",
+  moss:"Most members are happy with the opening hours.",
+  ask:"Which follow-up do you ask?",
+  opts:["\"Thanks, add it to the report.\"","\"Can you write that in a more positive tone?\"","\"How many people answered, and who didn't?\""],
+  best:2, accept:0,
+  why:"Only 9 of 140 members answered, and all 9 visit in the daytime. The summary is true and still misleading. \"Most\" means little until you know who was asked.",
+  work:"When AI sums up survey results or feedback, ask about the source data or give it the key information yourself to ensure the summary is complete and reflective of the actual results."},
+ {place:"The workshop", skill:"Right kind of task", xy:[78,318],
+  task:"Three jobs need doing at the workshop.",
+  ask:"Which one stays with people?",
+  opts:["Decide what to do about a complaint against a long-standing volunteer.","Pull the opening times of every workshop into one list.","Translate the welcome leaflet into three languages, with a speaker of each reading it over."],
+  best:0,
+  why:"Translating and pulling information together are good jobs for AI, with a person checking. A decision about a person needs someone who knows them, hears both sides and answers for the outcome.",
+  work:"AI is good at consolidating and translating information. Use it for retrieving, organising and making data more accessible. Complaints, staff matters and anything about a named person stay with a human. On translation: AI handles everyday text well, but it can lose accuracy in complex texts and miss the words people really use in a region or community. Public texts, or anything complex, should be read by someone who speaks the language as it's used there."},
+ {place:"The notice board", skill:"Accepting answers", xy:[70,240],
+  task:"You're writing a piece for the town newsletter about garden plots. You ask Moss what the Town Charter says.",
+  moss:"The Town Charter states: 'Every household is entitled to two garden plots.'",
+  ask:"What do you do?",
+  opts:["Ask Moss to make the quote sound more official.","Open the charter and look for the line.","Ask Moss for the page reference for proof the line exists."],
+  best:1, accept:0,
+  why:"The line isn't in the charter. AI can produce quotes that look exact and don't exist. A quote goes out only after you've seen it in the source.",
+  work:"A quote, statistic or policy line from AI goes into a report, grant application or newsletter only after you've found it in the original document and checked the context within which it exists. Then weigh the source itself, the way you'd weigh a newspaper's bias. More and more online text is written by AI, so ask who wrote it, when, and what they based it on."},
+ {place:"The print room", skill:"Credits", xy:[164,206],
+  task:"Moss has two modes. Quick mode uses a little battery. Deep mode thinks for longer and uses a lot. You need the spelling fixed in a four-line notice.",
+  ask:"Which mode do you use?",
+  opts:["Deep mode twice, to compare the results.","Deep mode.","Quick mode."],
+  best:2,
+  why:"A small job needs a small tool. Deep mode is for hard problems, and it costs far more energy for the same spelling fix.",
+  work:"Most AI tools let you choose between a faster, less advanced model and a more powerful one. Pick the fast one for everyday jobs like spelling, tone and short emails. Depending on what you use AI for, set the faster model as your default in your settings and only switch to a more powerful one for your more complex tasks."},
+ {place:"The volunteer hub", skill:"Digging deeper", xy:[262,176],
+  task:"Volunteers keep dropping out. You ask Moss: \"Our volunteers keep dropping out, give me some tips on how to keep them.\" It gives you five tidy tips.",
+  ask:"Will you be able to successfully implement a solution with the answer?",
+  opts:["No, it misses any information about your own volunteers and why they left.","Yes, it should cover the main points.","No, it's missing next steps."],
+  best:0, accept:1,
+  why:"The helper has never met your volunteers. Its tips would be the same for any town. The useful part of the answer is the part only you can add: what your own people told you.",
+  work:"Treat general advice from AI as a starting point. For a complete answer, always add context, making sure to omit sensitive information."},
+ {place:"The festival field", skill:"Right kind of task", xy:[206,98],
+  task:"The harvest festival needs a name.",
+  ask:"What's the best way to use Moss?",
+  opts:["Ask it to write the festival's story, and print it as it comes.","Ask it for 20 rough ideas, then choose and shape one with the group.","Ask it to choose the final name."],
+  best:1,
+  why:"AI is good for raw material to react to. The choosing and the shaping are the creative work, and they stay with the people the festival belongs to.",
+  work:"Using AI works well to get the ball rolling. Get past a blank page for campaign names, event titles or headlines. It gives you a starting point for your team to pick and polish, because it has to sound like you. Be warned! You can easily start to rely too heavily on it creatively and find yourself merging into the other AI generated content."}
+];
+var ACCEPT_STAGES = STAGES.filter(function(s){return s.accept !== undefined;}).length;
+
+var state = {view:"intro", i:0, answers:[]};
+var PHASES = {lobby:1, vote:1, reveal:1, done:1};
+var db=true, dbReady=true, G=null, code="", mine={}, lastKey="", busy=false, tick=null, loadTimer=null;
+var playerCount=0;
+var writing=false, pending=null, homeMode="join", homeMsg="";
+
+function $(id){return document.getElementById(id);}
+function el(tag, cls, text){var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e;}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){} return null;}
+var pid = ls(KEY+"-pid");
+if(!pid || !/^[a-z0-9]{6,40}$/.test(pid)){ pid="p"+Math.random().toString(36).slice(2,10)+Date.now().toString(36); ls(KEY+"-pid",pid); }
+
+function isHost(){return !!G && G.host===pid;}
+function res(i){return G && G.res ? G.res[String(i)] : undefined;}
+function win(i){var r=res(i); return r ? r.w : undefined;}
+function points(){var n=0; STAGES.forEach(function(s,i){if(win(i)===s.best) n++;}); return n;}
+function accepted(){var n=0; STAGES.forEach(function(s,i){if(s.accept!==undefined && win(i)===s.accept) n++;}); return n;}
+function pct(i,k){var r=res(i); if(!r||!r.n) return 0; return Math.round(r.c[k]*100/r.n);}
+function reduced(){return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;}
+function cleanCode(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,20);}
+function people(n){return n+(n===1?" person":" people");}
+
+/* Shared data comes from other devices, so read it defensively. */
+function norm(d){
+  d=d||{};
+  var g={host:String(d.host||""), phase:PHASES[d.phase]?d.phase:"lobby", i:0, deadline:Number(d.deadline)||0, timeUp:!!d.timeUp, res:{}};
+  var i=Math.floor(Number(d.i)); if(i>=0 && i<STAGES.length) g.i=i;
+  var r=d.res||{};
+  for(var k=0;k<STAGES.length;k++){
+    var x=r[String(k)]; if(!x||!Array.isArray(x.c)) continue;
+    var c=[0,1,2].map(function(j){var v=Math.floor(Number(x.c[j])); return v>0?v:0;});
+    var w=Math.floor(Number(x.w)); if(!(w>=0&&w<=2)) w=-1;
+    g.res[String(k)]={c:c, n:c[0]+c[1]+c[2], w:w};
+  }
+  return g;
+}
+/* ---------- map ---------- */
+var NS="http://www.w3.org/2000/svg";
+function sv(tag, attrs, parent){var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e;}
+function smooth(pts){
+  var d="M"+pts[0][0]+" "+pts[0][1];
+  for(var i=0;i<pts.length-1;i++){
+    var p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2;
+    d+=" C"+(p1[0]+(p2[0]-p0[0])/6)+" "+(p1[1]+(p2[1]-p0[1])/6)+" "+(p2[0]-(p3[0]-p1[0])/6)+" "+(p2[1]-(p3[1]-p1[1])/6)+" "+p2[0]+" "+p2[1];
+  }
+  return d;
+}
+function buildMap(){
+  var s=sv;
+  var C={paper:"#FFFCF8",blush:"#FAEFE9",plum:"#642C40",ink:"#34252C",muted:"#795762",clay:"#D7C0BA",sage:"#CBD8C5",sageL:"#C7DEBB",sageD:"#A9C39B",sageDD:"#8FB27C",wash:"#E9F0E5",peach:"#F5A57F",peachL:"#FFB18B",plumL:"#D39BAF",blushL:"#F5D0C5"};
+  var svg=sv("svg",{viewBox:"0 0 340 560",role:"img"});
+var defs=s("defs",{},svg);
+(function(){
+  var f=s("filter",{id:"wob",x:"-5%",y:"-5%",width:"110%",height:"110%"},defs);
+  s("feTurbulence",{type:"fractalNoise",baseFrequency:"0.035",numOctaves:2,seed:7,result:"n"},f);
+  s("feDisplacementMap",{"in":"SourceGraphic",in2:"n",scale:5,xChannelSelector:"R",yChannelSelector:"G"},f);
+  var f2=s("filter",{id:"wob2",x:"-10%",y:"-10%",width:"120%",height:"120%"},defs);
+  s("feTurbulence",{type:"fractalNoise",baseFrequency:"0.09",numOctaves:2,seed:3,result:"n"},f2);
+  s("feDisplacementMap",{"in":"SourceGraphic",in2:"n",scale:2.4,xChannelSelector:"R",yChannelSelector:"G"},f2);
+  var gr=s("filter",{id:"grain",x:0,y:0,width:"100%",height:"100%"},defs);
+  s("feTurbulence",{type:"fractalNoise",baseFrequency:"1.1",numOctaves:2,seed:11},gr);
+  s("feColorMatrix",{type:"matrix",values:"0 0 0 0 0.39  0 0 0 0 0.17  0 0 0 0 0.25  0 0 0 -2.2 1.05"},gr);
+})();
+var art=s("g",{filter:"url(#wob)"},svg);
+var rnd=(function(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};})(42);
+// sky and far hills
+s("rect",{width:340,height:560,fill:C.wash},art);
+s("rect",{width:340,height:120,fill:C.blush},art);
+s("circle",{cx:286,cy:46,r:24,fill:C.peachL},art);
+[0,40,85,130,170,215,262,305].forEach(function(a,i){var r1=31+(i%2)*2,r2=38+(i%3)*4,q=a*Math.PI/180;s("path",{d:"M"+(286+Math.cos(q)*r1)+" "+(46+Math.sin(q)*r1)+"L"+(286+Math.cos(q)*r2)+" "+(46+Math.sin(q)*r2),stroke:C.peachL,"stroke-width":3.2,"stroke-linecap":"round"},art);});
+s("path",{d:"M0 96 Q60 60 130 88 T250 80 T340 92 V140 H0Z",fill:C.sage},art);
+s("path",{d:"M0 122 Q90 92 180 116 T340 112 V170 H0Z",fill:C.sageL},art);
+s("rect",{y:150,width:340,height:410,fill:C.wash},art);
+// land patches
+s("path",{d:"M-20 176C10 150 70 158 104 170C150 186 168 214 130 236C84 258 20 250 -20 238Z",fill:C.sage},art);
+s("path",{d:"M360 220C300 206 236 222 204 250C180 274 214 300 262 304C306 308 340 300 360 292Z",fill:C.sageL},art);
+s("path",{d:"M-20 376C30 356 110 364 150 388C196 416 170 452 116 464C60 476 10 470 -20 462Z",fill:C.sage},art);
+s("path",{d:"M360 496C290 484 196 500 152 530C130 546 136 572 150 580H360Z",fill:C.sageL},art);
+// crop field (striped)
+(function(){var g=s("g",{transform:"translate(214 292) rotate(-8)"},art);s("rect",{width:96,height:44,rx:3,fill:C.sageD,opacity:.55},g);for(var i=6;i<44;i+=8)s("path",{d:"M4 "+i+"H92",stroke:C.sageDD,"stroke-width":2,"stroke-linecap":"round"},g);})();
+(function(){var g=s("g",{transform:"translate(8 388) rotate(6)"},art);s("rect",{width:84,height:40,rx:3,fill:C.peachL,opacity:.35},g);for(var i=6;i<40;i+=8)s("path",{d:"M4 "+i+"H80",stroke:C.peach,"stroke-width":1.6,"stroke-linecap":"round",opacity:.7},g);})();
+// canal with bridge
+s("path",{d:"M-10 276 C60 262 110 292 150 280 S250 250 350 236",fill:"none",stroke:C.paper,"stroke-width":20,"stroke-linecap":"round"},art);
+s("path",{d:"M6 274q6-4 12 0M52 272q6-4 12 0M196 264q6-4 12 0M292 246q6-4 12 0M106 284q6-4 12 0",fill:"none",stroke:C.plumL,"stroke-width":1.4,"stroke-linecap":"round"},art);
+// orchard
+[[22,470],[40,484],[58,468],[30,500],[108,430],[126,444]].forEach(function(p){tree(p[0],p[1]);});
+[[300,410],[318,424],[296,150],[130,150],[20,330],[326,330],[232,530],[120,548]].forEach(function(p){tree(p[0],p[1]);});
+function tree(x,y){var k=.75+rnd()*.6,lean=(rnd()-.5)*4;s("path",{d:"M"+x+" "+y+"l"+lean+" "+(-10*k),stroke:C.muted,"stroke-width":2.2,"stroke-linecap":"round"},art);s("ellipse",{cx:x+lean-2*k,cy:y-15*k,rx:7*k,ry:6.2*k,fill:C.sageDD},art);s("ellipse",{cx:x+lean+3.5*k,cy:y-12.5*k,rx:5.2*k,ry:4.6*k,fill:C.sageD},art);if(rnd()>.45)s("circle",{cx:x+lean-3,cy:y-16*k,r:1.8,fill:C.peachL},art);}
+// turbines and old windmill
+[[34,150,1],[70,132,.8],[320,196,.7]].forEach(function(t){var g=s("g",{transform:"translate("+t[0]+" "+t[1]+") scale("+t[2]+")",stroke:C.muted,"stroke-width":2.2,"stroke-linecap":"round",fill:"none"},art);s("path",{d:"M0 0V44"},g);s("path",{d:"M0 0L0 -22M0 0L19 11M0 0L-19 11"},g);s("circle",{r:2.6,fill:C.muted,stroke:"none"},g);});
+(function(){var g=s("g",{transform:"translate(128 408)"},art);s("path",{d:"M-9 22L-5 0H5L9 22Z",fill:C.plumL},g);s("path",{d:"M-6 0Q0 -9 6 0Z",fill:C.plum},g);var b=s("g",{stroke:C.plum,"stroke-width":2,"stroke-linecap":"round",transform:"rotate(20)"},g);s("path",{d:"M0 -2V-22M0 -2V18M0 -2H-20M0 -2H20"},b);})();
+// greenhouse
+(function(){var g=s("g",{transform:"translate(222 208)"},art);s("path",{d:"M0 20V10Q20 -12 40 10V20Z",fill:C.paper,stroke:C.sageDD,"stroke-width":1.6},g);s("path",{d:"M10 20V2M20 20V-1M30 20V2M0 10H40",stroke:C.sageDD,"stroke-width":1.1},g);})();
+
+  // path
+  var pts=STAGES.map(function(q){return q.xy;});
+  s("path",{d:smooth(pts),fill:"none",stroke:C.paper,"stroke-width":12,"stroke-linecap":"round"},art);
+  s("path",{d:smooth(pts),fill:"none",stroke:C.clay,"stroke-width":2,"stroke-dasharray":"1 7","stroke-linecap":"round"},art);
+  s("path",{id:"walked",d:"",fill:"none",stroke:C.plum,"stroke-width":3,"stroke-linecap":"round"},art);
+// bridge where the path crosses the canal
+s("path",{d:"M58 262q14-12 28 0",fill:"none",stroke:C.plum,"stroke-width":3,"stroke-linecap":"round"},art);
+s("path",{d:"M58 270q14-12 28 0",fill:"none",stroke:C.plum,"stroke-width":3,"stroke-linecap":"round"},art);
+
+// building helpers, drawn with the base centre at (0,0)
+
+function box(p,x,w,h,fill){s("rect",{x:x,y:-h,width:w,height:h,fill:fill||C.paper,stroke:C.plum,"stroke-width":1.4,rx:1},p);}
+function roof(p,x,w,y,h,fill){s("path",{d:"M"+(x-3)+" "+y+"L"+(x+w/2)+" "+(y-h)+"L"+(x+w+3)+" "+y+"Z",fill:fill,stroke:C.plum,"stroke-width":1.4,"stroke-linejoin":"round"},p);}
+function door(p,x,h){s("rect",{x:x,y:-h,width:6,height:h,fill:C.plum},p);}
+function solar(p,x,y){s("path",{d:"M"+x+" "+y+"l10 0l-2 6l-10 0Z",fill:C.plum},p);}
+var draw=[
+ function(p){box(p,-15,30,18);roof(p,-15,30,-18,12,C.sageDD);door(p,-3,10);s("path",{d:"M9 -30c0 -7 6 -9 9 -9c0 6 -3 9 -9 9v8",fill:C.sageDD,stroke:C.plum,"stroke-width":1.2},p);},
+ function(p){box(p,-20,40,18);box(p,-6,12,32,C.blushL);roof(p,-6,12,-32,8,C.plum);s("circle",{cx:0,cy:-24,r:3.2,fill:C.paper,stroke:C.plum,"stroke-width":1},p);s("path",{d:"M0 -40v-10h8l-3 3l3 3h-8",fill:C.peachL,stroke:C.plum,"stroke-width":1},p);door(p,-3,9);s("path",{d:"M-15 -11h5M10 -11h5",stroke:C.plum,"stroke-width":3},p);},
+ function(p){[-16,-4,8].forEach(function(x,i){s("rect",{x:x,y:-12,width:10,height:12,fill:[C.sageDD,C.sageD,C.sageL][i],stroke:C.plum,"stroke-width":1.3},p);s("path",{d:"M"+x+" -12q5 -7 10 0",fill:C.muted,opacity:.6},p);});s("path",{d:"M-20 0H22",stroke:C.plum,"stroke-width":1.4},p);},
+ function(p){[-20,2].forEach(function(x,i){s("rect",{x:x,y:-12,width:18,height:12,fill:C.paper,stroke:C.plum,"stroke-width":1.3},p);var a=s("path",{d:"M"+(x-2)+" -12l3 -9h16l3 9Z",fill:i?C.plumL:C.peachL,stroke:C.plum,"stroke-width":1.3,"stroke-linejoin":"round"},p);s("circle",{cx:x+5,cy:-5,r:2,fill:C.peach},p);s("circle",{cx:x+11,cy:-5,r:2,fill:C.sageDD},p);});},
+ function(p){box(p,-18,36,20,C.paper);s("path",{d:"M-21 -20H21L0 -31Z",fill:C.plumL,stroke:C.plum,"stroke-width":1.4,"stroke-linejoin":"round"},p);[-12,-5,5,12].forEach(function(x){s("path",{d:"M"+x+" -18V-1",stroke:C.plum,"stroke-width":1.6},p);});solar(p,-6,-27);},
+ function(p){box(p,-19,38,15,C.blushL);s("path",{d:"M-19 -15l0 -9l12 9l0 -9l12 9l0 -9l14 9Z",fill:C.sageDD,stroke:C.plum,"stroke-width":1.4,"stroke-linejoin":"round"},p);door(p,-14,9);s("circle",{cx:8,cy:-7,r:4,fill:"none",stroke:C.plum,"stroke-width":1.4},p);s("path",{d:"M8 -12v10M3 -7h10",stroke:C.plum,"stroke-width":1},p);},
+ function(p){s("path",{d:"M-12 0V-24M12 0V-24",stroke:C.plum,"stroke-width":2,"stroke-linecap":"round"},p);s("rect",{x:-16,y:-28,width:32,height:20,fill:C.paper,stroke:C.plum,"stroke-width":1.4,rx:1},p);s("rect",{x:-12,y:-24,width:9,height:7,fill:C.peachL},p);s("rect",{x:-1,y:-25,width:10,height:11,fill:C.sageL},p);s("rect",{x:-11,y:-15,width:8,height:5,fill:C.plumL},p);s("path",{d:"M-19 -28L0 -35L19 -28",fill:"none",stroke:C.plum,"stroke-width":1.6,"stroke-linejoin":"round"},p);},
+ function(p){box(p,-16,32,17,C.paper);s("path",{d:"M-19 -17H19L15 -25H-15Z",fill:C.sageDD,stroke:C.plum,"stroke-width":1.4,"stroke-linejoin":"round"},p);solar(p,-10,-24);solar(p,3,-24);door(p,-11,9);[[2,-12],[6,-9],[10,-13]].forEach(function(q){s("rect",{x:q[0],y:q[1],width:6,height:7,fill:C.blush,stroke:C.plum,"stroke-width":.9,transform:"rotate(-8 "+q[0]+" "+q[1]+")"},p);});},
+ function(p){s("path",{d:"M-18 0V-10Q0 -30 18 -10V0Z",fill:C.blushL,stroke:C.plum,"stroke-width":1.4},p);s("path",{d:"M-4 0v-9q4 -5 8 0v9",fill:C.plum},p);s("path",{d:"M0 -21v-8",stroke:C.plum,"stroke-width":1.4},p);s("circle",{cx:0,cy:-31,r:2.4,fill:C.peachL,stroke:C.plum,"stroke-width":1},p);[-27,-21,24].forEach(function(x){s("circle",{cx:x,cy:-9,r:2.6,fill:C.plum},p);s("path",{d:"M"+(x-3)+" 0q3 -9 6 0Z",fill:C.plum},p);});},
+ function(p){s("path",{d:"M-13 0L0 -24L13 0Z",fill:C.paper,stroke:C.plum,"stroke-width":1.4,"stroke-linejoin":"round"},p);s("path",{d:"M-4 0L0 -9L4 0Z",fill:C.plum},p);s("path",{d:"M0 -24v-8h7l-2 3l2 3h-7",fill:C.peachL,stroke:C.plum,"stroke-width":1},p);s("path",{d:"M-34 -18Q-18 -8 0 -22Q18 -8 34 -18",fill:"none",stroke:C.plum,"stroke-width":1},p);[[-26,-14,C.peachL],[-17,-12,C.plumL],[-8,-15,C.sageDD],[9,-15,C.peachL],[18,-12,C.sageDD],[27,-14,C.plumL]].forEach(function(f){s("path",{d:"M"+(f[0]-3)+" "+f[1]+"h6l-3 6Z",fill:f[2]},p);});}
+];
+
+  STAGES.forEach(function(st,i){draw[i](s("g",{transform:"translate("+st.xy[0]+" "+(st.xy[1]-15)+")","class":"bld"},art));});
+// misregistered print: colour blocks shifted off their linework
+Array.prototype.forEach.call(art.querySelectorAll(".bld"),function(gp,gi){
+  Array.prototype.slice.call(gp.querySelectorAll("*")).forEach(function(n){
+    var f=n.getAttribute("fill"),st=n.getAttribute("stroke");
+    if(f&&f!=="none"&&st&&st!=="none"&&f!==st){var c=n.cloneNode(false);c.removeAttribute("stroke");c.setAttribute("transform",(n.getAttribute("transform")||"")+" translate("+(1.4+gi%2*.6)+" "+(1.2-(gi%3)*.5)+")");n.parentNode.insertBefore(c,n);n.setAttribute("fill","none");}
+  });
+  gp.setAttribute("filter","url(#wob2)");
+});
+// hand-made grass ticks
+(function(){var gt=s("g",{stroke:C.sageDD,"stroke-width":1.3,"stroke-linecap":"round",fill:"none",opacity:.8},art);for(var i=0;i<46;i++){var x=10+rnd()*320,y=165+rnd()*385,h=3+rnd()*3;s("path",{d:"M"+x+" "+y+"l"+(-1.5+rnd())+" "+(-h)+"M"+(x+3)+" "+y+"l"+(1+rnd())+" "+(-h*.8)},gt);}})();
+s("rect",{width:340,height:560,filter:"url(#grain)",opacity:.16,style:"mix-blend-mode:multiply"},svg);
+
+  var nodes=sv("g",{id:"nodes"},svg);
+  STAGES.forEach(function(st,i){
+    var x=st.xy[0], y=st.xy[1];
+    var gg=sv("g",{"data-i":i},nodes);
+    sv("circle",{cx:x,cy:y,r:11,"class":"n"},gg);
+    var t=sv("text",{x:x,y:y+4.5,"text-anchor":"middle","font-family":"DM Sans, sans-serif","font-weight":600,"font-size":12,"class":"num"},gg); t.textContent=String(i+1);
+    var l=sv("text",{x:x,y:y+25,"text-anchor":"middle","font-family":"Inter, sans-serif","font-size":11,"font-weight":500,fill:C.ink,"paint-order":"stroke",stroke:C.wash,"stroke-width":3,transform:"rotate("+((i%3)-1)*2.2+" "+x+" "+y+")"},gg);
+    l.textContent=st.place.replace(/^The /,"").replace(/^./,function(c){return c.toUpperCase();});
+  });
+  var tok=sv("g",{id:"token"},svg);
+  sv("circle",{cx:0,cy:0,r:13,fill:"none",stroke:C.plum,"stroke-width":2,"class":"pulse"},tok);
+  sv("circle",{cx:0,cy:0,r:15,fill:"none",stroke:C.plum,"stroke-width":2.2},tok);
+  // Moss, the leaf character, walks with the player
+  var m=sv("g",{transform:"translate(27 -3)"},tok);
+  s("ellipse",{cx:0,cy:12,rx:8,ry:2.4,fill:C.plum,opacity:.2},m);
+  s("path",{d:"M-9 8C-9 -6 -2 -13 10 -13C10 1 3 8 -9 8Z",fill:C.sageDD,stroke:C.plum,"stroke-width":1.5,"stroke-linejoin":"round"},m);
+  s("path",{d:"M-7 6L5 -8",stroke:C.plum,"stroke-width":1,"stroke-linecap":"round"},m);
+  s("circle",{cx:-1,cy:-3,r:1.3,fill:C.plum},m); s("circle",{cx:4,cy:-1,r:1.3,fill:C.plum},m);
+  s("path",{d:"M-4 8v4M2 7v5",stroke:C.plum,"stroke-width":1.5,"stroke-linecap":"round"},m);
+  $("mapwrap").appendChild(svg);
+}
+function paintMap(){
+  var gs=document.querySelectorAll("#nodes g");
+  for(var i=0;i<gs.length;i++){
+    var c=gs[i].querySelector(".n"), n=gs[i].querySelector(".num");
+    var done = state.answers[i]!==undefined && state.answers[i]!==null;
+    var now = (state.view!=="intro" && state.view!=="review" && i===state.i);
+    c.setAttribute("fill", done ? "#642C40" : now ? "#FFB18B" : "#FFFCF8");
+    c.setAttribute("stroke", done||now ? "#642C40" : "#D7C0BA");
+    c.setAttribute("stroke-width", 2);
+    n.setAttribute("fill", done ? "#FFFCF8" : "#642C40");
+  }
+  var reached = state.view==="review" ? STAGES.length : state.view==="intro" ? 1 : Math.min(state.i+1, STAGES.length);
+  $("walked").setAttribute("d", reached>1 ? smooth(STAGES.slice(0,reached).map(function(q){return q.xy;})) : "");
+  var at = STAGES[Math.min(state.i, STAGES.length-1)].xy;
+  var tok=$("token");
+  tok.style.transform="translate("+at[0]+"px,"+at[1]+"px)";
+  tok.style.display = (state.view==="review") ? "none" : "";
+}
+
+/* ---------- timer ---------- */
+function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000)); var m=Math.floor(s/60); s=s%60; return m+":"+(s<10?"0":"")+s;}
+function timer(){
+  clearInterval(tick);
+  if(!G || !(G.phase==="vote"||G.phase==="reveal") || !G.deadline) return;
+  function step(){
+    var left=G.deadline-Date.now();
+    $("time").textContent=fmt(left);
+    $("timepill").classList.toggle("low", left<=60000);
+    if(left<=0){ clearInterval(tick); endByTime(); }
+  }
+  step(); tick=setInterval(step,500);
+}
+
+/* ---------- joining and leaving ---------- */
+function header(){
+  var playing = !!G && (G.phase==="vote"||G.phase==="reveal");
+  $("stats").hidden = !playing;
+  var n=points(); $("pts").textContent=n+(n===1?" point":" points");
+}
+function setMsg(t){ var m=$("msg"); if(m){ m.textContent=t||""; m.hidden=!t; } }
+/* ---------- talking to the database ---------- */
+/* The public key below can only call the four zv_ functions. It cannot read the tables. */
+var SUPABASE_URL='https://jewkddjztasczmcknmqt.supabase.co', SUPABASE_KEY='sb_publishable_JjZrFZ9XoV8-qtyR0u4mHg_wIDe_jWL';
+var S=null, pollT=null, polling=false, fails=0;
+function rpc(fn, args){
+  return fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn, {method:"POST", headers:{"Content-Type":"application/json", apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY}, body:JSON.stringify(args)})
+    .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); });
+}
+function votedCount(){ return S ? Number(S.voted)||0 : 0; }
+function apply(st){
+  if(!code) return;
+  if(!st || !st.found){ leave(G ? "This group has ended." : "We can't find that group code. Check it with your host."); return; }
+  S=st; fails=0;
+  var g=norm({host: st.is_host ? pid : "", phase: st.phase, i: st.stage, timeUp: st.time_up, res: st.res,
+              deadline: (st.left_ms===null || st.left_ms===undefined) ? 0 : Date.now()+Number(st.left_ms)});
+  playerCount=Number(st.players)||0;
+  var my=Math.floor(Number(st.my));
+  if(st.my!==null && st.my!==undefined && my>=0 && my<=2 && !pending && !writing) mine[g.i]=my;
+  G=g; sync();
+  if(G && G.phase==="vote" && !isHost()) markMine();
+}
+function poll(){
+  if(!code || polling) return; polling=true;
+  var c=code;
+  rpc("zv_state", {p_code:c, p_player:pid}).then(function(st){ polling=false; if(c===code) apply(st); }, function(){
+    polling=false; fails++;
+    if(fails===5){ setMsg("We've lost the connection. We'll keep trying."); setNote("We've lost the connection. We'll keep trying."); }
+  });
+}
+function stopAll(){
+  clearInterval(pollT); pollT=null; clearInterval(tick);
+  S=null; playerCount=0; fails=0; pending=null; busy=false; polling=false;
+}
+function leave(msg){
+  stopAll(); G=null; code=""; lastKey=""; ls(KEY+"-code",null);
+  homeMsg=msg||""; showHome();
+}
+function connect(c){
+  stopAll(); code=c; ls(KEY+"-code",c); lastKey="";
+  try{ mine=JSON.parse(ls(KEY+"-v-"+c)||"{}")||{}; }catch(e){ mine={}; }
+  poll(); pollT=setInterval(function(){ if(!document.hidden) poll(); }, 2000);
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) poll(); });
+function tryJoin(raw){
+  var c=cleanCode(raw);
+  if(c.length<3){ setMsg("Type the group code your host gave you."); return; }
+  if(busy) return; busy=true; setMsg("");
+  rpc("zv_state", {p_code:c, p_player:pid}).then(function(st){
+    busy=false;
+    if(!st || !st.found){ setMsg("We can't find that group code. Check it with your host."); return; }
+    connect(c);
+  }, function(){ busy=false; setMsg("We can't reach the game right now. Try again in a moment."); });
+}
+function tryCreate(raw){
+  var c=cleanCode(raw);
+  if(c.length<3){ setMsg("Pick a code of at least 3 letters or numbers."); return; }
+  if(busy) return; busy=true; setMsg("");
+  rpc("zv_create", {p_code:c, p_host:pid}).then(function(r){
+    busy=false;
+    if(r==="ok" || r==="yours") connect(c);
+    else if(r==="taken") setMsg("That code is already in use. Pick another one.");
+    else setMsg("We couldn't set up the group. Try again in a moment.");
+  }, function(){ busy=false; setMsg("We can't reach the game right now. Try again in a moment."); });
+}
+
+/* ---------- host actions ---------- */
+function hostAct(action, btn){
+  if(busy || !G) return; busy=true; if(btn) btn.disabled=true; setMsg("");
+  rpc("zv_host", {p_code:code, p_host:pid, p_action:action}).then(function(st){ busy=false; apply(st); }, function(){
+    busy=false; if(btn) btn.disabled=false; setMsg("That didn't save. Try again.");
+  });
+}
+function hostStart(btn){ hostAct("start", btn); }
+function closeVote(btn){ hostAct("close", btn); }
+function nextStage(btn){ hostAct("next", btn); }
+function endByTime(){ poll(); }
+function flush(){
+  var p=pending; pending=null; if(!p) return; writing=true;
+  function failed(){
+    writing=false; if(pending){ flush(); return; }
+    delete mine[p.i]; ls(KEY+"-v-"+code, JSON.stringify(mine)); markMine();
+    setNote("Your vote didn't go through. Tap your answer again.");
+  }
+  rpc("zv_vote", {p_code:code, p_player:pid, p_stage:p.i, p_choice:p.k}).then(function(ok){
+    if(ok!==true){ failed(); return; }
+    writing=false; if(pending) flush();
+  }, failed);
+}
+
+/* ---------- voting ---------- */
+function vote(k){
+  if(!G||G.phase!=="vote"||isHost()) return;
+  var i=G.i; if(mine[i]===k) return;
+  mine[i]=k; ls(KEY+"-v-"+code, JSON.stringify(mine));
+  markMine(); setNote("Vote sent. You can change it until your host closes the vote.");
+  pending={i:i,k:k}; if(!writing) flush();
+}
+function markMine(){
+  if(!G) return; var bs=document.querySelectorAll(".opt");
+  for(var j=0;j<bs.length;j++) bs[j].classList.toggle("picked", mine[G.i]===j);
+}
+function setNote(t){ var n=$("note"); if(n) n.textContent=t; }
+
+/* ---------- views ---------- */
+function sync(){
+  if(!G){ showHome(); return; }
+  state.i=G.i;
+  state.answers=STAGES.map(function(s,k){var w=win(k); return w===undefined?null:w;});
+  state.view = G.phase==="lobby" ? "intro" : G.phase==="done" ? "review" : "stage";
+  document.body.setAttribute("data-view", state.view);
+  header(); paintMap(); timer();
+  var key=G.phase+":"+G.i+":"+(isHost()?"h":"p");
+  if(key!==lastKey){
+    lastKey=key; busy=false;
+    if(G.phase==="lobby") showLobby(); else if(G.phase==="done") showReview(); else showStage();
+    window.scrollTo(0,0);
+  }
+  patch();
+}
+function patch(){
+  if(!G||!isHost()) return;
+  var j=$("joined"); if(j) j.textContent = playerCount===0 ? "Nobody has joined yet." : people(playerCount)+(playerCount===1?" has":" have")+" joined.";
+  var c=$("count"); if(c && G.phase==="vote"){ var v=votedCount(); c.textContent = v+" of "+Math.max(playerCount,v)+" have voted"; }
+}
+function field(labelText, id, value){
+  var w=el("label","field"); w.appendChild(el("span","label",labelText));
+  var inp=document.createElement("input"); inp.id=id; inp.type="text"; inp.autocomplete="off"; inp.autocapitalize="characters"; inp.spellcheck=false; inp.maxLength=20; inp.value=value||"";
+  w.appendChild(inp); return w;
+}
+function showHome(){
+  state={view:"intro",i:0,answers:[]}; document.body.setAttribute("data-view","intro"); header(); paintMap();
+  var p=$("panel"); p.textContent="";
+  var w=el("div","intro");
+  w.appendChild(el("p","label","Balance Lab Lunch and Learn"));
+  w.appendChild(el("h1","","Welcome to Zonneveld"));
+  if(homeMode==="join"){
+    w.appendChild(el("p","","You and your group are the town's new coordinators. The job comes with Moss, the town's AI helper, which runs on the solar battery."));
+    var ul=el("ul");
+    ["Visit 10 places around town. Each one has a short task and three options.","Everyone votes for what they'd really do at work.","The answer with the most votes is the group's answer. If it's the best one, the group earns 1 point."].forEach(function(t){ul.appendChild(el("li","",t));});
+    w.appendChild(ul);
+    w.appendChild(field("Group code","codein",preCode));
+    var b=el("button","btn","Join the group"); b.id="join"; b.type="button"; 
+    b.addEventListener("click",function(){ tryJoin($("codein").value); });
+    w.appendChild(b);
+  }else{
+    w.appendChild(el("p","","Set up a group for your session. Pick a code, then share this page and the code with your group."));
+    w.appendChild(field("Choose a group code","codein","ZON-"+Math.floor(100+Math.random()*900)));
+    var c=el("button","btn","Create the group"); c.id="create"; c.type="button"; 
+    c.addEventListener("click",function(){ tryCreate($("codein").value); });
+    w.appendChild(c);
+  }
+  var m=el("p","msg"); m.id="msg"; m.setAttribute("role","status");
+  var text = homeMsg;
+  m.textContent=text; m.hidden=!text; w.appendChild(m);
+  var sw=el("button","link", homeMode==="join" ? "I'm running the session" : "I have a code to join"); sw.id="switch"; sw.type="button";
+  sw.addEventListener("click",function(){ homeMode = homeMode==="join" ? "host" : "join"; homeMsg=""; showHome(); });
+  w.appendChild(sw);
+  p.appendChild(w);
+  var inp=$("codein"); if(inp) inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); (homeMode==="join"?tryJoin:tryCreate)(inp.value); } });
+}
+function showLobby(){
+  var p=$("panel"); p.textContent="";
+  var w=el("div","intro");
+  w.appendChild(el("p","label","Balance Lab Lunch and Learn"));
+  if(isHost()){
+    w.appendChild(el("h1","","Your group is ready"));
+    var box=el("div","codebox"); box.appendChild(el("span","label","Group code")); box.appendChild(el("b","",code)); w.appendChild(box);
+    w.appendChild(el("p","","Share this link. It opens the game with your code filled in. Start when everyone is in."));
+    var sl=el("p","sharelink"); sl.textContent="balance-lab.nl/zonneveld/?code="+code; w.appendChild(sl);
+    var j=el("p","note"); j.id="joined"; w.appendChild(j);
+    var b=el("button","btn","Start the 10 minutes"); b.id="start"; b.type="button";
+    b.addEventListener("click",function(){ hostStart(b); });
+    w.appendChild(b);
+    var m=el("p","msg"); m.id="msg"; m.hidden=true; w.appendChild(m);
+  }else{
+    w.appendChild(el("h1","","You're in"));
+    w.appendChild(el("p","","You've joined group "+code+". The game starts when your host is ready."));
+    var ul=el("ul");
+    ["Vote for what you'd really do at work.","The answer with the most votes is the group's answer.","You have 10 minutes as a group. It's fine if you don't reach the end."].forEach(function(t){ul.appendChild(el("li","",t));});
+    w.appendChild(ul);
+    var lv=el("button","link","Leave this group"); lv.type="button"; lv.addEventListener("click",function(){ leave(""); }); w.appendChild(lv);
+  }
+  p.appendChild(w);
+}
+var TICK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="#FFFCF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var CROSS='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="#FFFCF8" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function showStage(){
+  var i=G.i, s=STAGES[i], p=$("panel"), reveal=(G.phase==="reveal"), host=isHost(), r=res(i); p.textContent="";
+  var head=el("div","stagehead");
+  var dots=el("div","dots");
+  for(var d=0;d<STAGES.length;d++){ dots.appendChild(el("i", d<i?"done":d===i?"now":"")); }
+  head.appendChild(dots);
+  var row=el("div","tagrow");
+  row.appendChild(el("span","label","Stage "+(i+1)+" of "+STAGES.length));
+  row.appendChild(el("span","skill",s.skill));
+  head.appendChild(row);
+  head.appendChild(el("h2","",s.place));
+  p.appendChild(head);
+  p.appendChild(el("p","task",s.task));
+  if(s.moss){
+    var m=el("div","moss"), av=el("div","av");
+    av.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17C3 8 8 3 17 3c0 9-5 14-14 14Z" fill="#642C40"/><path d="M4 16L13 7" stroke="#C7DEBB" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    var bub=el("div","bubble"); bub.appendChild(el("span","who","Moss says")); bub.appendChild(el("span","","“"+s.moss+"”"));
+    m.appendChild(av); m.appendChild(bub); p.appendChild(m);
+  }
+  p.appendChild(el("p","ask", s.ask));
+  var opts=el("div","opts");
+  s.opts.forEach(function(t,k){
+    var b=el("button","opt"); b.type="button";
+    b.appendChild(el("span","k","ABC"[k]));
+    var body=el("span","body"); body.appendChild(el("span","",t));
+    if(reveal && r){
+      var pc=pct(i,k);
+      var line=el("span","votes"); var bar=el("span","vbar"); var fill=el("i"); fill.style.width=pc+"%"; bar.appendChild(fill); line.appendChild(bar);
+      line.appendChild(el("span","num", pc+"%"));
+      body.appendChild(line);
+      var bits=[r.c[k]+(r.c[k]===1?" vote":" votes")]; if(!host && mine[i]===k) bits.push("your vote");
+      body.appendChild(el("span","small", bits.join(" · ")));
+      if(r.w===k) b.classList.add("win", k===s.best?"right":"wrong");
+    }
+    b.appendChild(body);
+    if(reveal || host){ b.disabled=true; if(host && !reveal) b.classList.add("show"); }
+    else b.addEventListener("click",function(){ vote(k); });
+    opts.appendChild(b);
+  });
+  p.appendChild(opts);
+  if(reveal && r){
+    var ok=(r.w===s.best);
+    var fb=el("div","fb "+(ok?"right":"wrong")); fb.id="fb";
+    var mark=el("span","mark"); mark.innerHTML = ok ? TICK : CROSS; fb.appendChild(mark);
+    fb.appendChild(el("span","", ok ? "The group chose the best answer. That's 1 point."
+      : r.n===0 ? "No votes came in, so no point this time."
+      : r.w===-1 ? "The vote was tied, so no point this time. You'll see the best answer at the end."
+      : "Not quite. No point this time. You'll see why at the end."));
+    p.appendChild(fb);
+  }
+  if(host){
+    var hb=el("div","hostbar");
+    var cnt=el("span","note"); cnt.id="count"; cnt.textContent = reveal ? (r ? people(r.n)+" voted" : "") : ""; hb.appendChild(cnt);
+    var nb=el("button","btn"); nb.type="button"; nb.id = reveal ? "next" : "close";
+    nb.textContent = reveal ? (i===STAGES.length-1 ? "See the results" : "Next place") : "Close the vote";
+    nb.addEventListener("click",function(){ if(reveal) nextStage(nb); else closeVote(nb); });
+    hb.appendChild(nb); p.appendChild(hb);
+    var mm=el("p","msg"); mm.id="msg"; mm.hidden=true; p.appendChild(mm);
+  }else{
+    var n=el("p","note"); n.id="note";
+    n.textContent = reveal ? "Waiting for your host to move on." : (mine[i]!==undefined ? "Vote sent. You can change it until your host closes the vote." : "Tap your answer to vote.");
+    p.appendChild(n);
+    if(!reveal) markMine();
+  }
+}
+function showReview(){
+  var p=$("panel"), host=isHost(); p.textContent="";
+  p.appendChild(el("p","label", G.timeUp ? "Time's up" : "You made it round town"));
+  p.appendChild(el("h1","","Your group's results"));
+  var sc=el("div","score");
+  var t1=el("div","tile"); var b1=el("b"); b1.textContent=String(points()); b1.appendChild(el("small","","/"+STAGES.length)); t1.appendChild(b1); t1.appendChild(el("span","","points"));
+  var t2=el("div","tile sage"); var b2=el("b"); b2.textContent=String(accepted()); b2.appendChild(el("small","","/"+ACCEPT_STAGES)); t2.appendChild(b2); t2.appendChild(el("span","","times the group took Moss's answer without checking"));
+  sc.appendChild(t1); sc.appendChild(t2); p.appendChild(sc);
+  var seenAll=STAGES.every(function(s,i){return s.accept===undefined || win(i)!==undefined;});
+  if(accepted()===0 && seenAll){
+    var ch=el("div","cheer"); var cols=["#642C40","#C7DEBB","#FFFCF8","#D39BAF","#F5D0C5"];
+    for(var q=0;q<14;q++){var bit=el("i"); bit.style.left=(4+q*7)+"%"; bit.style.background=cols[q%cols.length]; bit.style.animationDelay=(q%5)*0.18+"s"; ch.appendChild(bit);}
+    var tx=el("div","txt"); tx.appendChild(el("strong","","Congratulations!")); tx.appendChild(el("span","","Your group never took Moss's answer without sense-checking it first."));
+    ch.appendChild(tx); p.appendChild(ch);
+  }
+  p.appendChild(el("p","","Below is every stage: what the group chose, the best answer, why, and what it means at work."));
+  var act1=el("div","actions");
+  var sb=el("button","btn","Save the results"); sb.id="savebtn"; sb.type="button"; sb.addEventListener("click",openSheet); act1.appendChild(sb);
+  p.appendChild(act1);
+  var rev=el("div","rev");
+  STAGES.forEach(function(s,i){
+    var r=res(i), has=!!r, ok=has&&r.w===s.best;
+    var c=el("div","card "+(has?(ok?"right":"wrong"):""));
+    var top=el("div","top"); top.appendChild(el("h3","",(i+1)+". "+s.place));
+    top.appendChild(el("span","res "+(has?(ok?"right":"wrong"):"none"), has?(ok?"Right, 1 point":(r.w===-1?(r.n?"Tied vote":"No votes"):"Not quite")):"Not reached")); c.appendChild(top);
+    var dl=el("dl");
+    function pair(k,v,cls){var w=el("div",cls||""); w.appendChild(el("dt","",k)); w.appendChild(el("dd","",v)); dl.appendChild(w);}
+    if(has && !ok && r.w>=0) pair("The group chose ("+pct(i,r.w)+"% of votes)", s.opts[r.w]);
+    pair(ok ? "The group chose the best answer ("+pct(i,r.w)+"% of votes)" : "Best answer", s.opts[s.best]);
+    if(!host && has && mine[i]!==undefined && mine[i]!==r.w && s.opts[mine[i]]) pair("You voted", s.opts[mine[i]]);
+    pair("Why", s.why);
+    pair("At work", s.work, "work");
+    c.appendChild(dl); rev.appendChild(c);
+  });
+  p.appendChild(rev);
+  var again=el("button","btn ghost", host ? "Set up a new group" : "Leave this group"); again.type="button";
+  again.addEventListener("click",function(){ homeMode = host ? "host" : "join"; leave(""); window.scrollTo(0,0); });
+  var ar=el("div","actions"); ar.appendChild(again); p.appendChild(ar);
+}
+
+/* ---------- results image ---------- */
+function wrap(ctx,text,maxW){
+  var words=text.split(" "), lines=[], line="";
+  words.forEach(function(w){var t=line?line+" "+w:w; if(ctx.measureText(t).width>maxW && line){lines.push(line); line=w;} else line=t;});
+  if(line) lines.push(line); return lines;
+}
+function drawResults(){
+  var W=1080, pad=64, inner=W-pad*2;
+  var c=document.createElement("canvas"), ctx=c.getContext("2d");
+  var F={h:'500 56px "DM Sans", sans-serif', h3:'500 34px "DM Sans", sans-serif', lab:'600 20px "Inter", sans-serif', b:'400 27px "Inter", sans-serif', big:'500 110px "DM Sans", sans-serif'};
+  function layout(paint){
+    var y=pad;
+    function text(str,font,color,x,lh,maxW){ctx.font=font; var ls2=wrap(ctx,str,maxW||inner); ls2.forEach(function(l){y+=lh; if(paint){ctx.fillStyle=color; ctx.fillText(l,x,y);}});}
+    if(paint){ctx.fillStyle="#FFFCF8"; ctx.fillRect(0,0,W,c.height);}
+    text("BALANCE LAB  /  ZONNEVELD",F.lab,"#795762",pad,24);
+    y+=18; text("Our group's results",F.h,"#642C40",pad,60);
+    y+=30;
+    var th=210, tw=(inner-24)/2;
+    if(paint){
+      ctx.fillStyle="#FAEFE9"; ctx.fillRect(pad,y,tw,th); ctx.fillStyle="#CBD8C5"; ctx.fillRect(pad+tw+24,y,tw,th);
+      ctx.fillStyle="#642C40"; ctx.font=F.big; ctx.fillText(points()+"/"+STAGES.length,pad+28,y+118); ctx.fillText(accepted()+"/"+ACCEPT_STAGES,pad+tw+52,y+118);
+      ctx.fillStyle="#34252C"; ctx.font='400 24px "Inter", sans-serif'; ctx.fillText("points",pad+28,y+170);
+      wrap(ctx,"times we took Moss's answer without checking",tw-56).forEach(function(l,k){ctx.fillText(l,pad+tw+52,y+162+k*30);});
+    }
+    y+=th+36;
+    STAGES.forEach(function(s,i){
+      var r=res(i), has=!!r, ok=has&&r.w===s.best;
+      var top=y;
+      y+=14;
+      text((i+1)+". "+s.place+"   "+(has?(ok?"Right":(r.w===-1?(r.n?"Tied vote":"No votes"):"Not quite")):"Not reached"),F.h3,"#642C40",pad+28,42,inner-28);
+      y+=10;
+      if(has&&!ok&&r.w>=0){text("WE CHOSE ("+pct(i,r.w)+"% OF VOTES)",F.lab,"#795762",pad+28,28); text(s.opts[r.w],F.b,"#34252C",pad+28,37,inner-28); y+=12;}
+      text("BEST ANSWER",F.lab,"#795762",pad+28,28); text(s.opts[s.best],F.b,"#34252C",pad+28,37,inner-28); y+=12;
+      text("AT WORK",F.lab,"#795762",pad+28,28); text(s.work,F.b,"#34252C",pad+28,37,inner-28);
+      y+=22;
+      if(paint){ctx.fillStyle=has?(ok?"#8FB27C":"#F5A57F"):"#D7C0BA"; ctx.fillRect(pad,top+10,8,y-top-22);}
+      y+=14;
+    });
+    y+=10; text("Warm people. Clear thinking. Useful change.   balance-lab.nl",F.lab,"#795762",pad,24);
+    return y+pad;
+  }
+  c.width=W; c.height=10;
+  var h=layout(false);
+  c.height=Math.ceil(h); layout(true);
+  return c;
+}
+var lastCanvas=null;
+function openSheet(){
+  var go=function(){
+    lastCanvas=drawResults();
+    $("sheet-img").src=lastCanvas.toDataURL("image/png");
+    $("sheet").hidden=false; $("sheet-close").focus();
+  };
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(go,go); else go();
+}
+$("sheet-close").addEventListener("click",function(){$("sheet").hidden=true; var b=$("savebtn"); if(b) b.focus();});
+$("sheet").addEventListener("click",function(e){if(e.target===$("sheet")) $("sheet").hidden=true;});
+document.addEventListener("keydown",function(e){if(e.key==="Escape") $("sheet").hidden=true;});
+$("sheet-save").addEventListener("click",function(){
+  if(!lastCanvas) return;
+  lastCanvas.toBlob(function(blob){
+    if(!blob) return;
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="zonneveld-group-results.png"; document.body.appendChild(a); a.click(); a.remove();
+  },"image/png");
+});
+
+/* ---------- boot ---------- */
+var preCode="";
+try{ preCode=cleanCode(new URLSearchParams(location.search).get("code")); }catch(e){}
+$("sheet-save").hidden=false;
+buildMap();
+showHome();
+(function(){
+  var saved=cleanCode(ls(KEY+"-code"));
+  if(!saved || (preCode && preCode!==saved)) return;
+  rpc("zv_state", {p_code:saved, p_player:pid}).then(function(st){ if(st && st.found){ if(!code) connect(saved); } else ls(KEY+"-code",null); }, function(){});
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c2c115402fb84db2a22f14c6d2e56ae2"}'></script>
+</body>
+</html>
